@@ -52,7 +52,7 @@
 //#include "opencv2/nonfree/nonfree.hpp"
 #include "opencv2/calib3d/calib3d.hpp"
 #include "opencv2/features2d.hpp"
-#include "opencv2/xfeatures2d.hpp"
+// #include "opencv2/xfeatures2d.hpp"
 //-----------------------------------
 
 using namespace cv;

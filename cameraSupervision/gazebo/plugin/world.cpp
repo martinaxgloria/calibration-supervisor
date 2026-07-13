@@ -5,131 +5,147 @@
  *                                                                            *
  ******************************************************************************/
 
-#include <cmath>
+#include <memory>
+#include <string>
 
-#include <gazebo/common/Plugin.hh>
-#include <gazebo/physics/Model.hh>
-#include <gazebo/physics/Link.hh>
-#include <gazebo/physics/Joint.hh>
-#include <gazebo/common/Events.hh>
-#include <ignition/math/Pose3.hh>
+#include <gz/math/Pose3.hh>
+#include <gz/plugin/Register.hh>
+#include <gz/sim/EntityComponentManager.hh>
+#include <gz/sim/Model.hh>
+#include <gz/sim/System.hh>
+#include <gz/sim/Util.hh>
 
-#include <boost/bind.hpp>
+#include <sdf/Element.hh>
 
+#include <yarp/math/Math.h>
 #include <yarp/os/Bottle.h>
 #include <yarp/os/BufferedPort.h>
 #include <yarp/os/LogStream.h>
 #include <yarp/sig/Matrix.h>
-#include <yarp/math/Math.h>
 
-namespace gazebo {
+namespace gz::sim::systems {
 
 /******************************************************************************/
-class ModelMover : public gazebo::ModelPlugin
+class ModelMover final :
+        public System,
+        public ISystemConfigure,
+        public ISystemPreUpdate
 {
-    gazebo::physics::ModelPtr model;
-    gazebo::event::ConnectionPtr renderer_connection;
-    yarp::os::BufferedPort<yarp::os::Bottle> inPort;
-    yarp::os::BufferedPort<yarp::os::Bottle> outPort;
-    ignition::math::Pose3d starting_pos;
-    yarp::sig::Matrix chessboard_frame;
+public:
+    /**************************************************************************/
+    void Configure(const Entity& entity,
+                   const std::shared_ptr<const sdf::Element>&,
+                   EntityComponentManager& ecm,
+                   EventManager&) override
+    {
+        model = Model(entity);
+        if (!model.Valid(ecm))
+        {
+            yError() << "ModelMover must be attached to a model entity";
+            return;
+        }
+
+        const gz::math::Pose3d startingPose = worldPose(entity, ecm);
+        chessboardFrame = yarp::math::zeros(4, 4);
+        const yarp::sig::Vector translation{startingPose.X(),
+                                             startingPose.Y(),
+                                             startingPose.Z(),
+                                             1.0};
+        const yarp::sig::Vector rpy{startingPose.Roll(),
+                                     startingPose.Pitch(),
+                                     startingPose.Yaw()};
+        chessboardFrame.setSubmatrix(yarp::math::rpy2dcm(rpy), 0, 0);
+        chessboardFrame.setCol(3, translation);
+
+        const std::string modelName = model.Name(ecm);
+        if (!inPort.open("/" + modelName + "/mover:i"))
+        {
+            yError() << "Unable to open ModelMover input port for" << modelName;
+        }
+        if (!outPort.open("/" + modelName + "/mover:o"))
+        {
+            yError() << "Unable to open ModelMover output port for" << modelName;
+        }
+
+        configured = true;
+    }
 
     /**************************************************************************/
-    void onWorldFrame()
+    void PreUpdate(const UpdateInfo&, EntityComponentManager& ecm) override
     {
-        if (auto* b = inPort.read(false))
+        if (!configured)
         {
-            if (b->size() >= 6)
+            return;
+        }
+
+        if (const auto* bottle = inPort.read(false))
+        {
+            if (bottle->size() >= 6)
             {
-                if (model->GetJoint("fixed_to_ground"))
-                {
-                    if (model->RemoveJoint("fixed_to_ground"))
-                    {
-//                        yInfo() << "Removed fixed_to_ground joint";
-                    }
-                }
+                const double x = bottle->get(0).asFloat64();
+                const double y = bottle->get(1).asFloat64();
+                const double z = bottle->get(2).asFloat64();
+                const double roll = bottle->get(3).asFloat64();
+                const double pitch = bottle->get(4).asFloat64();
+                const double yaw = bottle->get(5).asFloat64();
 
-                const auto x = b->get(0).asFloat64();
-                const auto y = b->get(1).asFloat64();
-                const auto z = b->get(2).asFloat64();
-                const auto roll = b->get(3).asFloat64();
-                const auto pitch = b->get(4).asFloat64();
-                const auto yaw = b->get(5).asFloat64();
-                yarp::sig::Matrix T0 = yarp::math::zeros(4,4);
-                yarp::sig::Vector t0{x,y,z,1.0};
-                yarp::sig::Vector rpy0{roll,pitch,yaw};
-                T0.setSubmatrix(yarp::math::rpy2dcm(rpy0),0,0);
-                T0.setCol(3,t0);
-                yarp::sig::Matrix T1=chessboard_frame*T0;
-                yarp::sig::Vector t1=T1.getCol(3);
-                yarp::sig::Vector rpy1=yarp::math::dcm2rpy(T1);
-                ignition::math::Pose3d new_pose(t1[0], t1[1], t1[2], rpy1[0], rpy1[1], rpy1[2]);
-//                yInfo() << "New pose:" << t1.toString() << rpy1.toString();
-                model->SetWorldPose(new_pose);
+                yarp::sig::Matrix relativeTransform = yarp::math::zeros(4, 4);
+                relativeTransform.setSubmatrix(
+                    yarp::math::rpy2dcm(yarp::sig::Vector{roll, pitch, yaw}),
+                    0,
+                    0);
+                relativeTransform.setCol(3, yarp::sig::Vector{x, y, z, 1.0});
 
-                std::string model_name = model->GetName();
-                physics::LinkPtr child = model->GetLink(model_name+"::marker");
-                physics::LinkPtr parent = model->GetLink("world");
-                if (child || parent)
-                {
-                    if (model->CreateJoint("fixed_to_ground", "fixed", parent, child))
-                    {
-//                        yInfo() << "Added fixed_to_ground joint";
-                    }
-                }
+                const yarp::sig::Matrix worldTransform =
+                    chessboardFrame * relativeTransform;
+                const yarp::sig::Vector worldTranslation =
+                    worldTransform.getCol(3);
+                const yarp::sig::Vector worldRpy =
+                    yarp::math::dcm2rpy(worldTransform);
+
+                model.SetWorldPoseCmd(
+                    ecm,
+                    gz::math::Pose3d(worldTranslation[0],
+                                     worldTranslation[1],
+                                     worldTranslation[2],
+                                     worldRpy[0],
+                                     worldRpy[1],
+                                     worldRpy[2]));
             }
         }
 
         if (outPort.getOutputCount() > 0)
         {
-            yarp::os::Bottle &bTransf=outPort.prepare();
-            bTransf.clear();
-            bTransf.addList().read(chessboard_frame);
+            yarp::os::Bottle& transform = outPort.prepare();
+            transform.clear();
+            transform.addList().read(chessboardFrame);
             outPort.write();
         }
     }
 
-public:
     /**************************************************************************/
-    void Load(gazebo::physics::ModelPtr model, sdf::ElementPtr)
+    ~ModelMover() override
     {
-        this->model = model;
-        auto model_sdf = model->GetSDF();
-        if( model_sdf->HasElement("pose") )
-        {
-            starting_pos = model_sdf->Get<ignition::math::Pose3d>("pose");
-        }
-        else
-        {
-            starting_pos = ignition::math::Pose3d(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-        }
-        chessboard_frame=yarp::math::zeros(4,4);
-        yarp::sig::Vector transl{starting_pos.X(),starting_pos.Y(),starting_pos.Z(),1.0};
-        yarp::sig::Vector rpy{starting_pos.Roll(),starting_pos.Pitch(),starting_pos.Yaw()};
-        chessboard_frame.setSubmatrix(yarp::math::rpy2dcm(rpy),0,0);
-        chessboard_frame.setCol(3,transl);
-
-        inPort.open("/" + model->GetName() + "/mover:i");
-        outPort.open("/" + model->GetName() + "/mover:o");
-
-        auto bind = boost::bind(&ModelMover::onWorldFrame, this);
-        renderer_connection = gazebo::event::Events::ConnectWorldUpdateBegin(bind);
+        inPort.close();
+        outPort.close();
     }
 
-    /**************************************************************************/
-    virtual ~ModelMover()
-    {
-        if (!inPort.isClosed())
-        {
-            inPort.close();
-        }
-        if (!outPort.isClosed())
-        {
-            outPort.close();
-        }
-    }
+private:
+    Model model{kNullEntity};
+    yarp::os::BufferedPort<yarp::os::Bottle> inPort;
+    yarp::os::BufferedPort<yarp::os::Bottle> outPort;
+    yarp::sig::Matrix chessboardFrame;
+    bool configured{false};
 };
 
-}
+} // namespace gz::sim::systems
 
-GZ_REGISTER_MODEL_PLUGIN(gazebo::ModelMover)
+GZ_ADD_PLUGIN(gz::sim::systems::ModelMover,
+              gz::sim::System,
+              gz::sim::systems::ModelMover::ISystemConfigure,
+              gz::sim::systems::ModelMover::ISystemPreUpdate)
+
+GZ_ADD_PLUGIN_ALIAS(gz::sim::systems::ModelMover,
+                    "gz::sim::systems::ModelMover")
+GZ_ADD_PLUGIN_ALIAS(gz::sim::systems::ModelMover, "chessboard_interface")
+GZ_ADD_PLUGIN_ALIAS(gz::sim::systems::ModelMover, "random_interface")

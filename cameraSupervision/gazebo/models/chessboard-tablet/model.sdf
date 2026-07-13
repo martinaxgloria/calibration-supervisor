@@ -22,7 +22,7 @@
         <transparency>false</transparency>
       </visual>
     </link>
-    <static>false</static>
+    <static>true</static>
     <allow_auto_disable>true</allow_auto_disable>
   </model>
 </sdf>

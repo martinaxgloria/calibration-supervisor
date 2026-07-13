@@ -1,9 +1,9 @@
 <?xml version='1.0'?>
-<sdf version='1.5'>
+<sdf version='1.7'>
   <model name='chessboard'>
 
     <link name='marker'>
-      <pose frame=''>0 0 0 0 0 0</pose>
+      <pose>0 0 0 0 0 0</pose>
       <visual name='visual'>
         <geometry>
           <box>
@@ -11,18 +11,22 @@
           </box>
         </geometry>
         <material>
-          <script>
-            <uri>model://chessboard/materials/scripts</uri>
-            <uri>model://chessboard/materials/textures</uri>
-            <name>Chessboard</name>
-          </script>
+          <ambient>1 1 1 1</ambient>
+          <diffuse>1 1 1 1</diffuse>
+          <pbr>
+            <metal>
+              <albedo_map>materials/textures/Checkerboard-A4-30mm-8x6-1.jpg</albedo_map>
+              <metalness>0.0</metalness>
+              <roughness>0.8</roughness>
+            </metal>
+          </pbr>
         </material>
-        <pose frame=''>0 0 0 0 -0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
         <cast_shadows>false</cast_shadows>
         <transparency>false</transparency>
       </visual>
     </link>
-    <static>false</static>
+    <static>true</static>
     <allow_auto_disable>true</allow_auto_disable>
   </model>
 </sdf>

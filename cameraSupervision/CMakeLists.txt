@@ -3,11 +3,11 @@
 # CopyPolicy: Released under the terms of the GNU GPL v2.0.
 
 project(cameraSupervision)
-find_package(GAZEBO QUIET)
+find_package(gz-sim9 QUIET)
 
 add_subdirectory(app)
 add_subdirectory(modules)
-if(GAZEBO_FOUND)
+if(TARGET gz-sim9::gz-sim9)
     add_subdirectory(gazebo)
     add_subdirectory(camera-calibration-best-pos)
 endif()
