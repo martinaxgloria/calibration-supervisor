@@ -19,15 +19,15 @@ run() {
     echo "Running yarp"
     yarpserver --write --silent &
 
-    echo "Running world"
-    gazebo $CONTEXT/camera-calibration-chessboard.sdf &
+    # echo "Running world"
+    # gazebo $CONTEXT/camera-calibration-chessboard.sdf &
 
     echo "Waiting for ports"
     yarp wait /icubSim/head/state:o
-    yarp wait /icubSim/inertial
+    # yarp wait /icubSim/inertial
 
     echo "Running gaze"
-    iKinGazeCtrl --context $CONTEXT --from iKinGazeCtrl.ini --torso off &
+    iKinGazeCtrl --context $CONTEXT --from iKinGazeCtrl.ini --robot icubSim --torso off &
 
     echo "Waiting for chessboard"
     yarp wait /chessboard/mover:i
@@ -55,7 +55,7 @@ run() {
       echo "start" | yarp rpc /movePattern/rpc
       while true; do
         check=$(echo "isRunning" | yarp rpc /movePattern/rpc | awk '{print $2}')
-        if [ $check -eq "0" ]; then
+        if [ "$check" == "0" ]; then
           echo "Calibration done!"
           sleep 5
           break

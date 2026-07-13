@@ -18,7 +18,7 @@ run() {
     gazebo $CONTEXT/camera-calibration-chessboard-closer.sdf &
 
     yarp wait /icubSim/head/state:o
-    yarp wait /icubSim/inertial
+    yarp wait /icubSim/head/inertials/measures:o
     iKinGazeCtrl --context $CONTEXT --from iKinGazeCtrl.ini --torso off &
  
     yarp wait /chessboard/mover:i

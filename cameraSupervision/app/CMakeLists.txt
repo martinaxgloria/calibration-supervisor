@@ -8,7 +8,7 @@
 file(GLOB scripts ${CMAKE_SOURCE_DIR}/${PROJECT_NAME}/app/modify-params.sh ${CMAKE_SOURCE_DIR}/${PROJECT_NAME}/app/run-all.sh)
 install(PROGRAMS ${scripts} DESTINATION bin)
 
-if(GAZEBO_FOUND)
+if(TARGET gz-sim9::gz-sim9)
     file(GLOB gazebo-app ${CMAKE_SOURCE_DIR}/${PROJECT_NAME}/app/*.xml)
     file(GLOB gazebo-scripts ${CMAKE_SOURCE_DIR}/${PROJECT_NAME}/app/*.sh)
     file(GLOB rgb-cameras-app ${CMAKE_SOURCE_DIR}/${PROJECT_NAME}/app/rgb-cameras/*)

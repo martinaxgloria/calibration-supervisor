@@ -2,7 +2,7 @@
 
   <name>Camera Calibration Gazebo Candidate Positions App</name>
 
-  <!--<module>
+  <module>
       <name>stereoCalib</name>
       <parameters>--robotName icubSim --context camera-calibration-best-pos --from icubSimEyes.ini</parameters>
       <node>localhost</node>
@@ -12,7 +12,7 @@
       <name>movePattern</name>
       <parameters>--random false</parameters>
       <node>localhost</node>
-  </module> -->
+  </module>
 
   <module>
       <name>yarpview</name>
@@ -51,13 +51,13 @@
   </connection>
 
   <connection>
-      <from>/icubSim/cam/left_distorted/rgbImage:o</from>
+      <from>/icubSim/cam/left/rgbImage:o</from>
       <to>/movePattern/leftImage:i</to>
       <protocol>fast_tcp</protocol>
   </connection>
 
   <connection>
-      <from>/icubSim/cam/right_distorted/rgbImage:o</from>
+      <from>/icubSim/cam/right/rgbImage:o</from>
       <to>/movePattern/rightImage:i</to>
       <protocol>fast_tcp</protocol>
   </connection>
@@ -81,13 +81,13 @@
   </connection>
 
   <connection>
-      <from>/icubSim/cam/left_distorted/rgbImage:o</from>
+      <from>/icubSim/cam/left/rgbImage:o</from>
       <to>/view_left</to>
       <protocol>fast_tcp</protocol>
   </connection>
 
   <connection>
-      <from>/icubSim/cam/right_distorted/rgbImage:o</from>
+      <from>/icubSim/cam/right/rgbImage:o</from>
       <to>/view_right</to>
       <protocol>fast_tcp</protocol>
   </connection>
