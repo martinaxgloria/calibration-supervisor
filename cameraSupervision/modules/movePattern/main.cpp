@@ -394,8 +394,7 @@ public:
 
         //save image
         yInfo()<<"Saving image"<<idx;
-        imwrite(outdir+"/"+imgname, img);
-
+        return imwrite(outdir+"/"+imgname, img);
     }
 
     /****************************************************************/
@@ -574,6 +573,7 @@ public:
                     double t0=Time::now();
                     while (stat(calibFile.c_str(), &buffer) != 0)
                     {
+                        Time::delay(1.0);
                         yWarning()<<"outputCalib is not there yet...";
                         yWarning()<<"Waiting...";
                         if ((Time::now()-t0)>timeout)
@@ -591,6 +591,19 @@ public:
                     outfile.close();
                     start_calibrating=false;
                     dirindex++;
+                    std::ifstream file(calibFile);
+                    if (!file.is_open())
+                    {
+                        yError() << "Could not open" << calibFile;
+                    }
+                    else
+                    {
+                        std::string line;
+                        while (std::getline(file, line))
+                        {
+                            yInfo() << line;
+                        }
+                    }
                 }
 
                 if (autostart)
@@ -687,4 +700,3 @@ int main(int argc, char* argv[])
     PatternMover mover;
     return mover.runModule(rf);
 }
-

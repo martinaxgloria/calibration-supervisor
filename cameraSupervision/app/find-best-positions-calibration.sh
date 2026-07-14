@@ -20,14 +20,13 @@ run() {
     yarpserver --write --silent &
 
     # echo "Running world"
-    # gazebo $CONTEXT/camera-calibration-chessboard.sdf &
-
+    gz sim -r ../gazebo/worlds/$CONTEXT/camera-calibration-chessboard.sdf &
     echo "Waiting for ports"
     yarp wait /icubSim/head/state:o
     # yarp wait /icubSim/inertial
 
     echo "Running gaze"
-    iKinGazeCtrl --context $CONTEXT --from iKinGazeCtrl.ini --robot icubSim --torso off &
+    iKinGazeCtrl --context $CONTEXT --from iKinGazeCtrl.ini --robot icubSim --torso off --head_version v2.10 &
 
     echo "Waiting for chessboard"
     yarp wait /chessboard/mover:i
@@ -51,7 +50,7 @@ run() {
       yarp wait /stereoCalib/cmd
     
       echo "Connect all"
-      yarpmanager-console --application ${ICUBcontrib_DIR}/share/ICUBcontrib/applications/cameraSupervision/camera-calibration-best-pos/camera-calibration-gazebo-candidate-pos-app.xml --run --connect --exit --silent
+      yarpmanager-console --application /home/mgloria/iit/robotology-superbuild/build/install/share/ICUBcontrib/applications/cameraSupervision/camera-calibration-best-pos/camera-calibration-gazebo-candidate-pos-app.xml --run --connect --exit --silent
       echo "start" | yarp rpc /movePattern/rpc
       while true; do
         check=$(echo "isRunning" | yarp rpc /movePattern/rpc | awk '{print $2}')
@@ -80,7 +79,7 @@ run() {
     done
 
     sleep 5
-    declare -a modules=("gzclient" "gzserver" "yarpserver")
+    declare -a modules=("gz sim" "yarpserver")
     for module in ${modules[@]}; do
         killall ${module}
     done  
@@ -89,7 +88,7 @@ run() {
 # clean up hanging up resources
 clean() {
     declare -a modules=("movePattern" "yarpview" "stereoCalib" \
-                        "iKinGazeCtrl" "gzclient" "gzserver" "yarpserver")
+                        "iKinGazeCtrl" "gz sim" "yarpserver")
     for module in ${modules[@]}; do
         killall -9 ${module}
     done

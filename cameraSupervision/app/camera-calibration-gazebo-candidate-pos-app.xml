@@ -3,18 +3,6 @@
   <name>Camera Calibration Gazebo Candidate Positions App</name>
 
   <module>
-      <name>stereoCalib</name>
-      <parameters>--robotName icubSim --context camera-calibration-best-pos --from icubSimEyes.ini</parameters>
-      <node>localhost</node>
-  </module>
-
-  <module>
-      <name>movePattern</name>
-      <parameters>--random false</parameters>
-      <node>localhost</node>
-  </module>
-
-  <module>
       <name>yarpview</name>
       <parameters>--name /view_left --x 20 --y 20</parameters>
       <node>localhost</node>

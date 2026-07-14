@@ -15,11 +15,12 @@ run() {
     echo "Running for context $CONTEXT" 
     yarpserver --write --silent &
 
-    gazebo $CONTEXT/camera-calibration-chessboard-closer.sdf &
+    # echo "Running world"
+    gz sim -r ../gazebo/worlds/$CONTEXT/camera-calibration-chessboard.sdf &
 
     yarp wait /icubSim/head/state:o
-    yarp wait /icubSim/head/inertials/measures:o
-    iKinGazeCtrl --context $CONTEXT --from iKinGazeCtrl.ini --torso off &
+    # yarp wait /icubSim/head/inertials/measures:o
+    iKinGazeCtrl --context $CONTEXT --from iKinGazeCtrl.ini --torso off --head_version v2.10 &
  
     yarp wait /chessboard/mover:i
     yarp wait /iKinGazeCtrl/x:o
@@ -32,7 +33,7 @@ run() {
     yarp wait /movePattern/gt:o
     yarp wait /movePattern/distorted:o   
 
-    yarpmanager-console --application ${ICUBcontrib_DIR}/share/ICUBcontrib/applications/cameraSupervision/$CONTEXT/camera-calibration-gazebo-test-img-app.xml --run --connect --exit --silent
+    yarpmanager-console --application /home/mgloria/iit/robotology-superbuild/build/install/share/ICUBcontrib/applications/cameraSupervision/$CONTEXT/camera-calibration-gazebo-test-img-app.xml --run --connect --exit --silent
 
     echo "Start!"
     for i in $( eval echo {1..$TEST_SET} )
@@ -41,7 +42,7 @@ run() {
       echo "Saving test set $i"
       while true; do
         check=$(echo "isRunning" | yarp rpc /movePattern/rpc | awk '{print $2}')
-        if [ $check -eq "0" ]; then
+        if [ "$check" == "0" ]; then
           echo "Images saved!"
           break
         fi
@@ -61,7 +62,7 @@ run() {
     done
 
     sleep 5
-    declare -a modules=("gzclient" "gzserver" "yarpserver")
+    declare -a modules=("gz sim" "yarpserver")
     for module in ${modules[@]}; do
         killall ${module}
     done  
@@ -70,7 +71,8 @@ run() {
 # clean up hanging up resources
 clean() {
     declare -a modules=("movePattern" "yarpview" "yarpdatadumper" \
-                        "iKinGazeCtrl" "gzclient" "gzserver" "yarpserver")
+                        "iKinGazeCtrl" "gz sim" "yarpserver"
+                        )
     for module in ${modules[@]}; do
         killall -9 ${module}
     done

@@ -42,19 +42,13 @@
       </include>
     </model>
 
-    <model name="chessboard">
     <include>
       <plugin name='chessboard_interface' filename='libmovePattern-world.so'/>
       <uri>model://chessboard</uri>
+      <name>chessboard</name>
+      <!-- Place chessboard at the center of the left eye. -->
+      <pose>-0.45 0.0 0.97 -1.57 0.0 -1.57</pose>
     </include>
-     <!--place chessboard at the center of left eye-->
-     <!--<pose>-1.0 -0.033923 0.96 -1.57 0.0 -1.57</pose>-->
-     <pose>-0.45 0.0 0.97 -1.57 0.0 -1.57</pose> 
-     <joint name="fixed_to_ground" type="fixed">
-       <parent>world</parent>
-       <child>chessboard::marker</child>
-     </joint>
-    </model>
 
     <gui fullscreen='0'>
       <camera name='user_camera'>

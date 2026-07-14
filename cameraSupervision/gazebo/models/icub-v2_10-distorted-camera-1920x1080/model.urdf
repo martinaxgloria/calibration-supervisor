@@ -4754,16 +4754,22 @@
     <sensor name="left_camera_rgb" type="camera">
       <pose>0.0 0.0 0.0 0.0 -3.14 0</pose>
       <camera>
-        <!-- please use these intrinsic parameters -->
-        <!-- fx = fy = 343.12110728152936, cx = 160.0, cy = 120.0 -->
-        <horizontal_fov>1.744</horizontal_fov>
+        <horizontal_fov>1.585348855</horizontal_fov>
         <image>
           <width>1920</width>
           <height>1080</height>
+          <format>R8G8B8</format>
         </image>
+        <intrinsics>
+          <fx>326.8107</fx>
+          <fy>401.1440</fy>
+          <cx>960.0</cx>
+          <cy>540.0</cy>
+          <s>0.0</s>
+        </intrinsics>
         <clip>
-          <near>0.1</near>
-          <far>100</far>
+          <near>0.3</near>
+          <far>100.0</far>
         </clip>
         <distortion>
           <k1>-0.3261</k1>
@@ -4776,21 +4782,27 @@
       </camera>
       <always_on>1</always_on>
       <update_rate>30</update_rate>
-      <visualize>false</visualize>
+      <visualize>true</visualize>
     </sensor>
     <sensor name="left_camera_depth" type="depth">
       <pose>0.0 0.0 0.0 0.0 -3.14 0</pose>
       <camera>
-        <!-- please use these intrinsic parameters -->
-        <!-- fx = fy = 343.12110728152936, cx = 160.0, cy = 120.0 -->
-        <horizontal_fov>1.744</horizontal_fov>
+        <horizontal_fov>1.585348855</horizontal_fov>
         <image>
           <width>1920</width>
           <height>1080</height>
+          <format>R8G8B8</format>
         </image>
+        <intrinsics>
+          <fx>326.8107</fx>
+          <fy>401.1440</fy>
+          <cx>960.0</cx>
+          <cy>540.0</cy>
+          <s>0.0</s>
+        </intrinsics>
         <clip>
-          <near>0.1</near>
-          <far>100</far>
+          <near>0.3</near>
+          <far>100.0</far>
         </clip>
         <distortion>
           <k1>-0.3261</k1>
@@ -4803,24 +4815,29 @@
       </camera>
       <always_on>1</always_on>
       <update_rate>30</update_rate>
-      <visualize>false</visualize>
+      <visualize>true</visualize>
     </sensor>
   </gazebo>
   <gazebo reference="r_eye">
     <sensor name="right_camera_rgb" type="camera">
       <pose>0.0 0.0 0.0 0.0 -3.14 0</pose>
       <camera>
-        <!-- please use these intrinsic parameters -->
-        <!-- fx = fy = 343.12110728152936, cx = 160.0, cy = 120.0 -->
-        <horizontal_fov>1.744</horizontal_fov>
+        <horizontal_fov>1.585348855</horizontal_fov>
         <image>
           <width>1920</width>
           <height>1080</height>
           <format>R8G8B8</format>
         </image>
+        <intrinsics>
+          <fx>326.8107</fx>
+          <fy>401.1440</fy>
+          <cx>960.0</cx>
+          <cy>540.0</cy>
+          <s>0.0</s>
+        </intrinsics>
         <clip>
-          <near>0.1</near>
-          <far>100</far>
+          <near>0.3</near>
+          <far>100.0</far>
         </clip>
         <distortion>
           <k1>-0.3261</k1>
@@ -4833,7 +4850,7 @@
       </camera>
       <always_on>1</always_on>
       <update_rate>30</update_rate>
-      <visualize>false</visualize>
+      <visualize>true</visualize>
     </sensor>
   </gazebo>
   <gazebo>
